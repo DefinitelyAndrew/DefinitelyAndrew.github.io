@@ -419,6 +419,8 @@
             if (normalized.includes('freeform')) return 'Freeform';
             if (normalized.includes('freebuff')) return 'Freebuff';
             if (normalized.includes('pycharm')) return 'PyCharm CE';
+            if (normalized.includes('chatgpt')) return 'ChatGPT';
+            if (normalized.includes('chatgpt computer use')) return 'ChatGPT';
             if (/\b(word|powerpoint|excel|teams)\b/.test(normalized)
                 || normalized.includes('microsoft')) {
                 return name;
