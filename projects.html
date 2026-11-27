@@ -21,6 +21,16 @@
             .filter-bar-inner { padding: 8px 12px; }
             .works-container { padding: 0 12px; }
         }
+        @media (max-width: 700px) {
+            .filter-bar-wrap { position: static; }
+            .filter-bar-inner { align-items: stretch; }
+            .filter-tabs { padding-bottom: 2px; }
+            .sort-wrapper { justify-content: flex-start; }
+            #sort-options { min-height: 38px; font-size: 16px; }
+            .works-grid { grid-template-columns: 1fr; }
+            .card { aspect-ratio: 16 / 10; }
+            .card-content { padding: 16px; }
+        }
     </style>
 </head>
 <body>
