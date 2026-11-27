@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clocks | Definitely_Andrew</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .clock-page { min-height: calc(100vh - 150px); padding: 64px 24px 80px; }
+        .clock-container { max-width: 900px; margin: 0 auto; }
+        .clock-heading { text-align: center; margin-bottom: 40px; }
+        .clock-heading h1 { font-size: clamp(2rem, 5vw, 3.4rem); color: #fff; margin-bottom: 12px; }
+        .clock-heading p, .date-display, .timer-help { color: var(--muted); }
+        .clock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .clock-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; text-align: center; }
+        .clock-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 22px; }
+        .time-display { color: #fff; font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+        .date-display { margin-top: 12px; font-size: 14px; }
+        .timezone-label { margin-top: 8px; color: var(--accent3); font-size: 12px; font-weight: 600; }
+        .timer-controls { display: flex; justify-content: center; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+        .timer-input, .timer-button { border: 1px solid var(--border); border-radius: 9999px; font: 600 13px Montserrat, sans-serif; }
+        .timer-input { width: 96px; padding: 11px 12px; background: var(--bg); color: var(--text); text-align: center; outline: none; }
+        .timer-button { padding: 11px 18px; color: var(--text); background: rgba(255,255,255,.04); cursor: pointer; }
+        .timer-button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; }
+        .timer-help { font-size: 12px; margin-top: 18px; }
+        @media (max-width: 700px) { .clock-page { padding: 40px 16px 60px; } .clock-grid { grid-template-columns: 1fr; } .clock-card { padding: 28px 20px; } }
+    </style>
+</head>
+<body>
+    <div class="navbar-wrap"><nav><ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="clocks.html" class="nav-active">Clocks</a></li>
+        <li><a href="about.html">About</a></li>
+    </ul></nav></div>
+    <main class="clock-page">
+        <div class="clock-container">
+            <div class="clock-heading"><h1>Clocks &amp; Timer</h1><p>Singapore time, always up to date.</p></div>
+            <div class="clock-grid">
+                <section class="clock-card"><h2>Singapore</h2><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
+                <section class="clock-card"><h2>Countdown timer</h2><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
+            </div>
+        </div>
+    </main>
+    <footer><p>© 2026 Definitely_Andrew · All rights reserved</p></footer>
+    <script>
+        const sgTime = document.getElementById('sgTime');
+        const sgDate = document.getElementById('sgDate');
+        function updateSingaporeTime() {
+            const now = new Date();
+            sgTime.textContent = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+            sgDate.textContent = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now);
+        }
+        updateSingaporeTime(); setInterval(updateSingaporeTime, 1000);
+        const display = document.getElementById('timerDisplay'), input = document.getElementById('minutesInput'), startPause = document.getElementById('startPauseButton');
+        let interval, remaining = 300;
+        function renderTimer() { display.textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0'); }
+        function resetTimer() { clearInterval(interval); interval = null; remaining = Math.max(1, Math.min(999, Number(input.value) || 5)) * 60; startPause.textContent = 'Start'; input.disabled = false; renderTimer(); }
+        startPause.addEventListener('click', () => {
+            if (interval) { clearInterval(interval); interval = null; startPause.textContent = 'Resume'; input.disabled = false; return; }
+            if (!remaining) resetTimer(); input.disabled = true; startPause.textContent = 'Pause';
+            interval = setInterval(() => { remaining--; renderTimer(); if (!remaining) { clearInterval(interval); interval = null; startPause.textContent = 'Start'; input.disabled = false; } }, 1000);
+        });
+        document.getElementById('resetButton').addEventListener('click', resetTimer);
+        input.addEventListener('change', () => { if (!interval) resetTimer(); });
+        renderTimer();
+    </script>
+</body>
+</html>
