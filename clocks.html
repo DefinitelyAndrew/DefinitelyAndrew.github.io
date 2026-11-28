@@ -16,7 +16,9 @@
         .clock-heading p, .date-display, .timer-help { color: var(--muted); }
         .clock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
         .clock-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; text-align: center; }
-        .clock-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 22px; }
+        .clock-card:fullscreen { width: 100vw; max-width: none; height: 100vh; border-radius: 0; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
+        .clock-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin: 0; }
+        .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
         .time-display { color: #fff; font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
         .date-display { margin-top: 12px; font-size: 14px; }
         .timezone-label { margin-top: 8px; color: var(--accent3); font-size: 12px; font-weight: 600; }
@@ -26,7 +28,7 @@
         .timer-button { padding: 11px 18px; color: var(--text); background: rgba(255,255,255,.04); cursor: pointer; }
         .timer-button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; }
         .timer-help { font-size: 12px; margin-top: 18px; }
-        .fullscreen-button { margin-top: 18px; }
+        .format-button, .card-fullscreen { padding: 7px 10px; font-size: 11px; }
         @media (max-width: 700px) { .clock-page { padding: 40px 16px 60px; } .clock-grid { grid-template-columns: 1fr; } .clock-card { padding: 28px 20px; } }
     </style>
 </head>
@@ -39,10 +41,10 @@
     </ul></nav></div>
     <main class="clock-page">
         <div class="clock-container">
-            <div class="clock-heading"><h1>Clocks &amp; Timer</h1><button class="timer-button fullscreen-button" id="fullscreenButton" type="button">Fullscreen</button></div>
+            <div class="clock-heading"><h1>Clocks &amp; Timer</h1></div>
             <div class="clock-grid">
-                <section class="clock-card"><h2>Singapore</h2><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
-                <section class="clock-card"><h2>Countdown timer</h2><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
+                <section class="clock-card" id="clockCard"><div class="card-heading"><h2>Singapore</h2><div><button class="timer-button format-button" id="timeFormatButton" type="button">12 hour</button><button class="timer-button card-fullscreen" data-fullscreen="clockCard" type="button">Fullscreen</button></div></div><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
+                <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="timer-button card-fullscreen" data-fullscreen="timerCard" type="button">Fullscreen</button></div><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
             </div>
         </div>
     </main>
@@ -50,9 +52,10 @@
     <script>
         const sgTime = document.getElementById('sgTime');
         const sgDate = document.getElementById('sgDate');
+        let use12HourTime = false;
         function updateSingaporeTime() {
             const now = new Date();
-            sgTime.textContent = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+            sgTime.textContent = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: use12HourTime }).format(now);
             sgDate.textContent = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now);
         }
         updateSingaporeTime(); setInterval(updateSingaporeTime, 1000);
@@ -67,14 +70,22 @@
         });
         document.getElementById('resetButton').addEventListener('click', resetTimer);
         input.addEventListener('change', () => { if (!interval) resetTimer(); });
-        const fullscreenButton = document.getElementById('fullscreenButton');
-        fullscreenButton.addEventListener('click', async () => {
-            if (document.fullscreenElement) await document.exitFullscreen();
-            else await document.documentElement.requestFullscreen();
+        const timeFormatButton = document.getElementById('timeFormatButton');
+        timeFormatButton.addEventListener('click', () => {
+            use12HourTime = !use12HourTime;
+            timeFormatButton.textContent = use12HourTime ? '24 hour' : '12 hour';
+            updateSingaporeTime();
         });
         document.addEventListener('fullscreenchange', () => {
-            fullscreenButton.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+            document.querySelectorAll('[data-fullscreen]').forEach(button => {
+                button.textContent = document.fullscreenElement?.id === button.dataset.fullscreen ? 'Exit fullscreen' : 'Fullscreen';
+            });
         });
+        document.querySelectorAll('[data-fullscreen]').forEach(button => button.addEventListener('click', async () => {
+            const target = document.getElementById(button.dataset.fullscreen);
+            if (document.fullscreenElement === target) await document.exitFullscreen();
+            else await target.requestFullscreen();
+        }));
         renderTimer();
     </script>
 </body>
