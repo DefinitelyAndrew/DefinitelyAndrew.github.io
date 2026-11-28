@@ -16,7 +16,9 @@
         .clock-heading p, .date-display, .timer-help { color: var(--muted); }
         .clock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
         .clock-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; text-align: center; }
-        .clock-card:fullscreen { width: 100vw; max-width: none; height: 100vh; border-radius: 0; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
+        .clock-card:fullscreen { width: 100vw; max-width: none; height: 100vh; border-radius: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+        .clock-card:fullscreen > :not(.time-display) { display: none; }
+        .clock-card:fullscreen .time-display { font-size: clamp(5rem, 18vw, 18rem); line-height: 1; }
         .clock-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin: 0; }
         .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
         .time-display { color: #fff; font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
