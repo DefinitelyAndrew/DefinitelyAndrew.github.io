@@ -1,0 +1,262 @@
+/* ── MOE 2027 school calendar: holidays, countdowns and term days ── */
+(function () {
+    'use strict';
+
+    const DAY = 86400000;
+
+    // MOE school terms for 2027 (MK, primary and secondary schools)
+    const TERMS = [
+        { label: 'Term I', start: '2027-01-04', end: '2027-03-12' },
+        { label: 'Term II', start: '2027-03-22', end: '2027-05-28' },
+        { label: 'Term III', start: '2027-06-28', end: '2027-09-03' },
+        { label: 'Term IV', start: '2027-09-13', end: '2027-11-19' }
+    ];
+
+    const SCHOOL_START = {
+        date: '2027-01-04',
+        note: 'Primary 1 and Kindergarten 1 start 4 Jan. Primary 2 to 6 and Kindergarten 2 start 5 Jan.'
+    };
+
+    // School vacations, scheduled school holidays and public holidays, in date order
+    const EVENTS = [
+        { date: '2027-01-01', title: "New Year's Day", kind: 'Public holiday' },
+        {
+            date: '2027-02-06', title: 'Chinese New Year', kind: 'Public holiday',
+            note: 'Sat 6 and Sun 7 Feb. Mon 8 Feb is a public holiday and Tue 9 Feb is a school day off in lieu.'
+        },
+        { date: '2027-03-10', title: 'Hari Raya Puasa', kind: 'Public holiday' },
+        {
+            date: '2027-03-13', title: 'March school holidays', kind: 'School vacation',
+            note: 'Sat 13 Mar to Sun 21 Mar. Term II starts Mon 22 Mar.'
+        },
+        { date: '2027-03-26', title: 'Good Friday', kind: 'Public holiday' },
+        {
+            date: '2027-05-01', title: 'Labour Day', kind: 'Public holiday',
+            note: 'Mon 3 May is a school day off in lieu.'
+        },
+        { date: '2027-05-17', title: 'Hari Raya Haji', kind: 'Public holiday' },
+        { date: '2027-05-20', title: 'Vesak Day', kind: 'Public holiday' },
+        {
+            date: '2027-05-29', title: 'June school holidays', kind: 'School vacation',
+            note: 'Sat 29 May to Sun 27 Jun. Term III starts Mon 28 Jun.'
+        },
+        {
+            date: '2027-07-04', title: 'Youth Day', kind: 'School holiday',
+            note: 'Sun 4 Jul. The following Mon 5 Jul is a school holiday.'
+        },
+        { date: '2027-08-09', title: 'National Day', kind: 'Public holiday' },
+        { date: '2027-08-10', title: 'Day after National Day', kind: 'School holiday' },
+        { date: '2027-09-03', title: "Teachers' Day", kind: 'School holiday', note: 'Last day of Term III.' },
+        {
+            date: '2027-09-04', title: 'September school holidays', kind: 'School vacation',
+            note: 'Sat 4 Sep to Sun 12 Sep. Term IV starts Mon 13 Sep.'
+        },
+        {
+            date: '2027-10-08', title: "Children's Day", kind: 'School holiday',
+            note: 'Primary schools and primary sections of full schools only.'
+        },
+        { date: '2027-10-28', title: 'Deepavali', kind: 'Public holiday' },
+        {
+            date: '2027-11-20', title: 'December school holidays', kind: 'School vacation',
+            note: 'Sat 20 Nov to Fri 31 Dec. The school year ends Fri 19 Nov.'
+        },
+        {
+            date: '2027-12-25', title: 'Christmas Day', kind: 'Public holiday',
+            note: 'Sat 25 Dec. Mon 27 Dec is a school day off in lieu.'
+        }
+    ];
+
+    const dateFormatter = new Intl.DateTimeFormat('en-SG', {
+        timeZone: 'Asia/Singapore',
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+
+    // Midnight at the start of a Singapore calendar date
+    function startOfDay(date) {
+        return Date.parse(date + 'T00:00:00+08:00');
+    }
+
+    function formatDate(date) {
+        return dateFormatter.format(startOfDay(date)).replace(',', '');
+    }
+
+    function daysBetween(target, now) {
+        return Math.max(0, Math.ceil((target - now) / DAY));
+    }
+
+    function countdownParts(ms) {
+        const total = Math.max(0, ms);
+        return {
+            days: Math.floor(total / DAY),
+            hours: Math.floor((total % DAY) / 3600000),
+            minutes: Math.floor((total % 3600000) / 60000),
+            seconds: Math.floor((total % 60000) / 1000)
+        };
+    }
+
+    function upcomingEvents(now) {
+        return EVENTS
+            .filter(function (event) { return startOfDay(event.date) > now; })
+            .sort(function (a, b) { return startOfDay(a.date) - startOfDay(b.date); });
+    }
+
+    // Days left in the current term, or days until the next term begins
+    function termStatus(now) {
+        for (let index = 0; index < TERMS.length; index++) {
+            const term = TERMS[index];
+            const start = startOfDay(term.start);
+            const end = startOfDay(term.end) + DAY - 1000;
+            if (now < start) {
+                return { phase: 'before', term: term, days: daysBetween(start, now) };
+            }
+            if (now <= end) {
+                return { phase: 'in', term: term, days: daysBetween(end, now) };
+            }
+        }
+        return { phase: 'over' };
+    }
+
+    function computeCalendar(now) {
+        const events = upcomingEvents(now);
+        return {
+            nextUp: events[0] || null,
+            events: events,
+            schoolStart: startOfDay(SCHOOL_START.date) > now ? startOfDay(SCHOOL_START.date) : null,
+            term: termStatus(now)
+        };
+    }
+
+    function pad(value) {
+        return String(value).padStart(2, '0');
+    }
+
+    function setCountdown(prefix, target, now) {
+        const parts = countdownParts(target - now);
+        document.getElementById(prefix + 'Days').textContent = String(parts.days);
+        document.getElementById(prefix + 'Hours').textContent = pad(parts.hours);
+        document.getElementById(prefix + 'Minutes').textContent = pad(parts.minutes);
+        document.getElementById(prefix + 'Seconds').textContent = pad(parts.seconds);
+    }
+
+    function init() {
+        const section = document.getElementById('schoolSection');
+        if (!section) return;
+
+        const nextUpCard = document.getElementById('nextUpCard');
+        const nextUpBadge = document.getElementById('nextUpBadge');
+        const nextUpTitle = document.getElementById('nextUpTitle');
+        const nextUpDate = document.getElementById('nextUpDate');
+        const nextUpNote = document.getElementById('nextUpNote');
+        const schoolStartCard = document.getElementById('schoolStartCard');
+        const schoolStartDate = document.getElementById('schoolStartDate');
+        const termCard = document.getElementById('termCard');
+        const termCardLabel = document.getElementById('termCardLabel');
+        const termValue = document.getElementById('termValue');
+        const termDetail = document.getElementById('termDetail');
+        const holidayList = document.getElementById('holidayList');
+
+        document.getElementById('schoolStartNote').textContent = SCHOOL_START.note;
+        schoolStartDate.textContent = formatDate(SCHOOL_START.date) + ' · Term I begins';
+
+        let lastListSignature = '';
+
+        function renderList(state, now) {
+            const signature = state.events.map(function (event) {
+                return event.date + ':' + daysBetween(startOfDay(event.date), now);
+            }).join(',');
+            if (signature === lastListSignature) return;
+            lastListSignature = signature;
+
+            holidayList.textContent = '';
+            state.events.forEach(function (event) {
+                const days = daysBetween(startOfDay(event.date), now);
+
+                const item = document.createElement('li');
+                item.className = 'holiday-item';
+
+                const info = document.createElement('div');
+                const name = document.createElement('div');
+                name.className = 'holiday-name';
+                name.textContent = event.title;
+                const meta = document.createElement('div');
+                meta.className = 'holiday-meta';
+                meta.textContent = event.kind + ' · ' + formatDate(event.date);
+                info.appendChild(name);
+                info.appendChild(meta);
+
+                const away = document.createElement('div');
+                away.className = 'holiday-days';
+                away.textContent = days === 1 ? 'in 1 day' : 'in ' + days + ' days';
+
+                item.appendChild(info);
+                item.appendChild(away);
+                holidayList.appendChild(item);
+            });
+            holidayList.hidden = state.events.length === 0;
+        }
+
+        function tick() {
+            const now = Date.now();
+            const state = computeCalendar(now);
+
+            // Nearest holiday still to come
+            if (state.nextUp) {
+                nextUpCard.hidden = false;
+                nextUpBadge.textContent = state.nextUp.kind;
+                nextUpTitle.textContent = state.nextUp.title;
+                nextUpDate.textContent = formatDate(state.nextUp.date);
+                nextUpNote.textContent = state.nextUp.note || '';
+                nextUpNote.hidden = !state.nextUp.note;
+                setCountdown('nextUp', startOfDay(state.nextUp.date), now);
+            } else {
+                nextUpCard.hidden = true;
+            }
+
+            // School start countdown, gone once the first day arrives
+            if (state.schoolStart) {
+                schoolStartCard.hidden = false;
+                setCountdown('schoolStart', state.schoolStart, now);
+            } else {
+                schoolStartCard.hidden = true;
+            }
+
+            // Days left in the current term
+            if (state.term.phase === 'over') {
+                termCard.hidden = true;
+            } else {
+                const term = state.term;
+                termCard.hidden = false;
+                termCardLabel.textContent = term.phase === 'in'
+                    ? 'Days left in ' + term.term.label
+                    : term.term.label + ' starts in';
+                termValue.textContent = term.days === 1 ? '1 day' : term.days + ' days';
+                termDetail.textContent = term.phase === 'in'
+                    ? 'Last day ' + formatDate(term.term.end)
+                    : 'Starts ' + formatDate(term.term.start);
+            }
+
+            renderList(state, now);
+
+            // Nothing left to count down to
+            section.hidden = !state.nextUp && !state.schoolStart && state.term.phase === 'over';
+        }
+
+        tick();
+        window.setInterval(tick, 1000);
+    }
+
+    // Exposed so the calendar maths can be checked without a DOM
+    window.SchoolCalendar = {
+        computeCalendar: computeCalendar,
+        termStatus: termStatus,
+        startOfDay: startOfDay,
+        formatDate: formatDate,
+        events: EVENTS,
+        terms: TERMS
+    };
+
+    if (typeof document !== 'undefined') init();
+})();
