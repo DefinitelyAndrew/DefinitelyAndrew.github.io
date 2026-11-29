@@ -109,6 +109,16 @@
             .sort(function (a, b) { return startOfDay(a.date) - startOfDay(b.date); });
     }
 
+    // Exam periods come from js/exams.js so their dates can be edited on their own
+    function upcomingExams(now) {
+        const entries = Array.isArray(window.SchoolExams) ? window.SchoolExams : [];
+        return entries
+            .filter(function (exam) {
+                return exam && exam.start && startOfDay(exam.end || exam.start) + DAY > now;
+            })
+            .sort(function (a, b) { return startOfDay(a.start) - startOfDay(b.start); });
+    }
+
     // Days left in the current term, or days until the next term begins
     function termStatus(now) {
         for (let index = 0; index < TERMS.length; index++) {
@@ -165,6 +175,8 @@
         const termValue = document.getElementById('termValue');
         const termDetail = document.getElementById('termDetail');
         const holidayList = document.getElementById('holidayList');
+        const examList = document.getElementById('examList');
+        const examEmpty = document.getElementById('examEmpty');
 
         document.getElementById('schoolStartNote').textContent = SCHOOL_START.note;
         schoolStartDate.textContent = formatDate(SCHOOL_START.date) + ' · Term 1 begins';
@@ -172,6 +184,7 @@
         document.getElementById('laterStartDate').textContent = formatDate(LATER_START.date);
 
         let lastListSignature = '';
+        let lastExamSignature = '';
 
         function renderList(state, now) {
             const signature = state.events.map(function (event) {
@@ -206,6 +219,52 @@
                 holidayList.appendChild(item);
             });
             holidayList.hidden = state.events.length === 0;
+        }
+
+        function renderExams(now) {
+            const exams = upcomingExams(now);
+            const signature = exams.map(function (exam) { return exam.start + ':' + (exam.end || ''); }).join(',');
+            if (signature !== lastExamSignature) {
+                lastExamSignature = signature;
+                examList.textContent = '';
+                exams.forEach(function (exam) {
+                    const start = startOfDay(exam.start);
+                    const end = startOfDay(exam.end || exam.start) + DAY - 1000;
+
+                    const item = document.createElement('li');
+                    item.className = 'holiday-item';
+
+                    const info = document.createElement('div');
+                    const name = document.createElement('div');
+                    name.className = 'holiday-name';
+                    name.textContent = exam.name || 'Exam';
+                    const meta = document.createElement('div');
+                    meta.className = 'holiday-meta';
+                    const range = exam.end && exam.end !== exam.start
+                        ? formatDate(exam.start) + ' to ' + formatDate(exam.end)
+                        : formatDate(exam.start);
+                    meta.textContent = (exam.level ? exam.level + ' · ' : '') + range;
+                    info.appendChild(name);
+                    info.appendChild(meta);
+
+                    const away = document.createElement('div');
+                    away.className = 'holiday-days';
+                    if (now < start) {
+                        const days = daysBetween(start, now);
+                        away.textContent = days === 1 ? 'tomorrow' : 'in ' + days + ' days';
+                    } else if (now > end) {
+                        away.textContent = 'last day';
+                    } else {
+                        away.textContent = 'ongoing';
+                    }
+
+                    item.appendChild(info);
+                    item.appendChild(away);
+                    examList.appendChild(item);
+                });
+            }
+            examList.hidden = exams.length === 0;
+            examEmpty.hidden = exams.length > 0;
         }
 
         function tick() {
@@ -258,6 +317,7 @@
             }
 
             renderList(state, now);
+            renderExams(now);
 
             // Nothing left to count down to
             section.hidden = !state.nextUp && !state.schoolStart && !state.laterStart && state.term.phase === 'over';
@@ -275,6 +335,7 @@
         formatDate: formatDate,
         events: EVENTS,
         terms: TERMS,
+        upcomingExams: upcomingExams,
         laterStart: LATER_START
     };
 
