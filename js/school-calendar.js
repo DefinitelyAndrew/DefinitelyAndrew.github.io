@@ -158,6 +158,20 @@
         document.getElementById(prefix + 'Seconds').textContent = pad(parts.seconds);
     }
 
+    const FS_ICONS = '<svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>';
+
+    // Same icon button as the cards, pointed at one holiday row
+    function makeFullscreenButton(targetId) {
+        const button = document.createElement('button');
+        button.className = 'fs-button';
+        button.type = 'button';
+        button.dataset.fullscreen = targetId;
+        button.setAttribute('aria-label', 'Fullscreen');
+        button.title = 'Fullscreen';
+        button.innerHTML = FS_ICONS;
+        return button;
+    }
+
     function init() {
         const section = document.getElementById('schoolSection');
         if (!section) return;
@@ -194,11 +208,12 @@
             lastListSignature = signature;
 
             holidayList.textContent = '';
-            state.events.forEach(function (event) {
+            state.events.forEach(function (event, index) {
                 const days = daysBetween(startOfDay(event.date), now);
 
                 const item = document.createElement('li');
                 item.className = 'holiday-item';
+                item.id = 'holidayItem' + index;
 
                 const info = document.createElement('div');
                 const name = document.createElement('div');
@@ -214,8 +229,13 @@
                 away.className = 'holiday-days';
                 away.textContent = days === 1 ? 'in 1 day' : 'in ' + days + ' days';
 
+                const end = document.createElement('div');
+                end.className = 'holiday-end';
+                end.appendChild(away);
+                end.appendChild(makeFullscreenButton(item.id));
+
                 item.appendChild(info);
-                item.appendChild(away);
+                item.appendChild(end);
                 holidayList.appendChild(item);
             });
             holidayList.hidden = state.events.length === 0;
