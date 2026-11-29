@@ -36,6 +36,13 @@
         .timer-unit { font-size: .5em; font-weight: 600; letter-spacing: .04em; color: var(--accent3); }
         .clock-card:fullscreen .timer-display { font-size: clamp(2rem, 9vw, 9rem); gap: 8px 22px; }
         .timer-display.compact .timer-part.is-zero { display: none; }
+        .timer-done { margin-top: 16px; color: var(--accent3); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; animation: timer-blink 1s steps(2, end) infinite; }
+        .clock-card.is-done { animation: timer-glow 1s ease-in-out 4; }
+        .clock-card.is-done .timer-display { animation: timer-pop 1s ease-in-out 4; }
+        @keyframes timer-glow { 0%, 100% { border-color: var(--border); box-shadow: none; } 50% { border-color: var(--accent3); box-shadow: 0 0 0 1px var(--accent3), 0 0 34px rgba(6,182,212,.45); } }
+        @keyframes timer-pop { 0%, 100% { transform: scale(1); color: #fff; } 50% { transform: scale(1.07); color: var(--accent3); } }
+        @keyframes timer-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+        @media (prefers-reduced-motion: reduce) { .clock-card.is-done, .clock-card.is-done .timer-display, .timer-done { animation: none; } }
         .format-button { padding: 7px 10px; font-size: 11px; }
         .card-actions, .heading-actions { display: flex; align-items: center; gap: 8px; }
         .fs-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.04); color: var(--text); cursor: pointer; }
@@ -112,7 +119,7 @@
             <div class="clock-heading"><h1>Clocks &amp; Timer</h1></div>
             <div class="clock-grid">
                 <section class="clock-card" id="clockCard"><div class="card-heading"><h2>Singapore</h2><div class="card-actions"><button class="timer-button format-button" id="timeFormatButton" type="button">12 hour</button><button class="fs-button" data-fullscreen="clockCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
-                <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="fs-button" data-fullscreen="timerCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div><div class="timer-display time-display" id="timerDisplay"><span class="timer-part"><span class="timer-value" data-unit="years" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Years">0</span><span class="timer-unit">yr</span></span><span class="timer-part"><span class="timer-value" data-unit="months" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Months">0</span><span class="timer-unit">mo</span></span><span class="timer-part"><span class="timer-value" data-unit="days" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Days">0</span><span class="timer-unit">d</span></span><span class="timer-part"><span class="timer-value" data-unit="hours" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Hours">00</span><span class="timer-unit">h</span></span><span class="timer-part"><span class="timer-value" data-unit="minutes" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Minutes">05</span><span class="timer-unit">m</span></span><span class="timer-part"><span class="timer-value" data-unit="seconds" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Seconds">00</span><span class="timer-unit">s</span></span></div><div class="timer-controls"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Tap a number to set it, then press Start. One month counts as 30 days, one year as 365.</p></section>
+                <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="fs-button" data-fullscreen="timerCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div><div class="timer-display time-display" id="timerDisplay"><span class="timer-part"><span class="timer-value" data-unit="years" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Years">0</span><span class="timer-unit">yr</span></span><span class="timer-part"><span class="timer-value" data-unit="months" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Months">0</span><span class="timer-unit">mo</span></span><span class="timer-part"><span class="timer-value" data-unit="days" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Days">0</span><span class="timer-unit">d</span></span><span class="timer-part"><span class="timer-value" data-unit="hours" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Hours">00</span><span class="timer-unit">h</span></span><span class="timer-part"><span class="timer-value" data-unit="minutes" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Minutes">05</span><span class="timer-unit">m</span></span><span class="timer-part"><span class="timer-value" data-unit="seconds" contenteditable="true" inputmode="numeric" spellcheck="false" role="spinbutton" aria-label="Seconds">00</span><span class="timer-unit">s</span></span></div><p class="timer-done" id="timerDone" hidden>Time’s up</p><div class="timer-controls"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Tap a number to set it, then press Start. One month counts as 30 days, one year as 365.</p></section>
             </div>
             <section class="school-section" id="schoolSection" aria-labelledby="schoolHeading">
                 <div class="school-heading">
@@ -200,6 +207,8 @@
         updateSingaporeTime(); setInterval(updateSingaporeTime, 1000);
         const timerDisplay = document.getElementById('timerDisplay');
         const startPause = document.getElementById('startPauseButton');
+        const timerCard = document.getElementById('timerCard');
+        const timerDone = document.getElementById('timerDone');
         const timerFields = Array.from(timerDisplay.querySelectorAll('[data-unit]'));
         const UNIT_SECONDS = { years: 31536000, months: 2592000, days: 86400, hours: 3600, minutes: 60, seconds: 1 };
         const UNIT_ORDER = ['years', 'months', 'days', 'hours', 'minutes', 'seconds'];
@@ -223,6 +232,13 @@
         }
         // Units sitting at zero drop out of the display while the timer runs or has ended
         function setCompact(enabled) { timerDisplay.classList.toggle('compact', enabled); }
+        // Glow, pulse and the "Time’s up" label are cleared as soon as the timer is touched again
+        function clearDone() { timerCard.classList.remove('is-done'); timerDone.hidden = true; }
+        function markDone() {
+            timerCard.classList.add('is-done');
+            timerDone.hidden = false;
+            window.setTimeout(() => timerCard.classList.remove('is-done'), 4000);
+        }
         // The numbers can only be edited while the timer is stopped or paused
         function setEditable(enabled) { timerFields.forEach(field => field.setAttribute('contenteditable', enabled ? 'true' : 'false')); }
         timerFields.forEach(field => {
@@ -242,6 +258,7 @@
             });
             field.addEventListener('blur', () => {
                 if (interval) return;
+                clearDone();
                 const total = readTotal();
                 renderTimer(total);
                 remaining = total; savedSeconds = total;
@@ -251,12 +268,13 @@
             if (interval) { clearInterval(interval); interval = null; startPause.textContent = 'Resume'; setEditable(true); setCompact(false); return; }
             if (!remaining) { remaining = readTotal(); savedSeconds = remaining; }
             if (!remaining) return;
+            clearDone();
             setEditable(false);
             setCompact(true);
             startPause.textContent = 'Pause';
             interval = setInterval(() => {
                 remaining -= 1;
-                if (remaining <= 0) { clearInterval(interval); interval = null; remaining = savedSeconds; renderTimer(remaining); setCompact(true); startPause.textContent = 'Start'; setEditable(true); return; }
+                if (remaining <= 0) { clearInterval(interval); interval = null; remaining = savedSeconds; renderTimer(remaining); setCompact(true); markDone(); startPause.textContent = 'Start'; setEditable(true); return; }
                 renderTimer(remaining);
             }, 1000);
         });
@@ -265,11 +283,12 @@
             remaining = savedSeconds;
             renderTimer(remaining);
             setCompact(false);
+            clearDone();
             startPause.textContent = 'Start';
             setEditable(true);
         });
         // Tapping the display while it is stopped brings the zero units back for editing
-        timerDisplay.addEventListener('click', () => { if (!interval) setCompact(false); });
+        timerDisplay.addEventListener('click', () => { if (!interval) { setCompact(false); clearDone(); } });
         const timeFormatButton = document.getElementById('timeFormatButton');
         timeFormatButton.addEventListener('click', () => {
             use12HourTime = !use12HourTime;
