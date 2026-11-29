@@ -6,10 +6,10 @@
 
     // MOE school terms for 2027 (MK, primary and secondary schools)
     const TERMS = [
-        { label: 'Term I', start: '2027-01-04', end: '2027-03-12' },
-        { label: 'Term II', start: '2027-03-22', end: '2027-05-28' },
-        { label: 'Term III', start: '2027-06-28', end: '2027-09-03' },
-        { label: 'Term IV', start: '2027-09-13', end: '2027-11-19' }
+        { label: 'Term 1', start: '2027-01-04', end: '2027-03-12' },
+        { label: 'Term 2', start: '2027-03-22', end: '2027-05-28' },
+        { label: 'Term 3', start: '2027-06-28', end: '2027-09-03' },
+        { label: 'Term 4', start: '2027-09-13', end: '2027-11-19' }
     ];
 
     const SCHOOL_START = {
@@ -33,7 +33,7 @@
         { date: '2027-03-10', title: 'Hari Raya Puasa', kind: 'Public holiday' },
         {
             date: '2027-03-13', title: 'March school holidays', kind: 'School vacation',
-            note: 'Sat 13 Mar to Sun 21 Mar. Term II starts Mon 22 Mar.'
+            note: 'Sat 13 Mar to Sun 21 Mar. Term 2 starts Mon 22 Mar.'
         },
         { date: '2027-03-26', title: 'Good Friday', kind: 'Public holiday' },
         {
@@ -44,7 +44,7 @@
         { date: '2027-05-20', title: 'Vesak Day', kind: 'Public holiday' },
         {
             date: '2027-05-29', title: 'June school holidays', kind: 'School vacation',
-            note: 'Sat 29 May to Sun 27 Jun. Term III starts Mon 28 Jun.'
+            note: 'Sat 29 May to Sun 27 Jun. Term 3 starts Mon 28 Jun.'
         },
         {
             date: '2027-07-04', title: 'Youth Day', kind: 'School holiday',
@@ -52,10 +52,10 @@
         },
         { date: '2027-08-09', title: 'National Day', kind: 'Public holiday' },
         { date: '2027-08-10', title: 'Day after National Day', kind: 'School holiday' },
-        { date: '2027-09-03', title: "Teachers' Day", kind: 'School holiday', note: 'Last day of Term III.' },
+        { date: '2027-09-03', title: "Teachers' Day", kind: 'School holiday', note: 'Last day of Term 3.' },
         {
             date: '2027-09-04', title: 'September school holidays', kind: 'School vacation',
-            note: 'Sat 4 Sep to Sun 12 Sep. Term IV starts Mon 13 Sep.'
+            note: 'Sat 4 Sep to Sun 12 Sep. Term 4 starts Mon 13 Sep.'
         },
         {
             date: '2027-10-08', title: "Children's Day", kind: 'School holiday',
@@ -167,7 +167,7 @@
         const holidayList = document.getElementById('holidayList');
 
         document.getElementById('schoolStartNote').textContent = SCHOOL_START.note;
-        schoolStartDate.textContent = formatDate(SCHOOL_START.date) + ' · Term I begins';
+        schoolStartDate.textContent = formatDate(SCHOOL_START.date) + ' · Term 1 begins';
         document.getElementById('laterStartNote').textContent = LATER_START.note;
         document.getElementById('laterStartDate').textContent = formatDate(LATER_START.date);
 
