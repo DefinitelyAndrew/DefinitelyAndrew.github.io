@@ -64,6 +64,16 @@
         .holiday-name { color: var(--text); font-size: 14px; font-weight: 600; }
         .holiday-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
         .holiday-days { color: var(--accent3); font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .holiday-block { margin-top: 34px; }
+        .holiday-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .holiday-heading h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin: 0; }
+        .holiday-block:fullscreen { width: 100vw; height: 100vh; max-width: none; padding: 32px 36px; background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; }
+        .holiday-block:fullscreen .holiday-heading { margin-bottom: 18px; }
+        .holiday-block:fullscreen .holiday-list { margin-top: 0; gap: 10px; }
+        .holiday-block:fullscreen .holiday-item { padding: 18px 26px; }
+        .holiday-block:fullscreen .holiday-name { font-size: 20px; }
+        .holiday-block:fullscreen .holiday-meta { font-size: 14px; }
+        .holiday-block:fullscreen .holiday-days { font-size: 15px; }
         .school-card:fullscreen { width: 100vw; max-width: none; height: 100vh; border-radius: 0; border: none; margin: 0; padding: 40px; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
         .school-card:fullscreen .card-heading { margin-bottom: 10px; }
         .school-card:fullscreen .event-title { font-size: clamp(1.4rem, 3vw, 2.2rem); }
@@ -149,7 +159,10 @@
                         <div class="term-detail" id="termDetail"></div>
                     </section>
                 </div>
-                <ul class="holiday-list" id="holidayList"></ul>
+                <section class="holiday-block" id="holidaySection" aria-labelledby="holidayHeading">
+                    <div class="holiday-heading"><h2 id="holidayHeading">Holidays and school breaks</h2><button class="fs-button" data-fullscreen="holidaySection" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div>
+                    <ul class="holiday-list" id="holidayList"></ul>
+                </section>
             </section>
         </div>
     </main>
