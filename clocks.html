@@ -35,6 +35,7 @@
         .timer-value[contenteditable="false"] { cursor: default; border-color: transparent; background: none; }
         .timer-unit { font-size: .5em; font-weight: 600; letter-spacing: .04em; color: var(--accent3); }
         .clock-card:fullscreen .timer-display { font-size: clamp(2rem, 9vw, 9rem); gap: 8px 22px; }
+        .timer-display.compact .timer-part.is-zero { display: none; }
         .format-button { padding: 7px 10px; font-size: 11px; }
         .card-actions, .heading-actions { display: flex; align-items: center; gap: 8px; }
         .fs-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.04); color: var(--text); cursor: pointer; }
@@ -214,9 +215,14 @@
             UNIT_ORDER.forEach(unit => {
                 const value = Math.floor(left / UNIT_SECONDS[unit]);
                 left -= value * UNIT_SECONDS[unit];
-                timerField(unit).textContent = UNIT_PADDED[unit] ? String(value).padStart(2, '0') : String(value);
+                const field = timerField(unit);
+                field.textContent = UNIT_PADDED[unit] ? String(value).padStart(2, '0') : String(value);
+                field.parentElement.classList.toggle('is-zero', value === 0);
             });
+            if (total <= 0) setCompact(false);
         }
+        // Units sitting at zero drop out of the display while the timer runs or has ended
+        function setCompact(enabled) { timerDisplay.classList.toggle('compact', enabled); }
         // The numbers can only be edited while the timer is stopped or paused
         function setEditable(enabled) { timerFields.forEach(field => field.setAttribute('contenteditable', enabled ? 'true' : 'false')); }
         timerFields.forEach(field => {
@@ -242,14 +248,15 @@
             });
         });
         startPause.addEventListener('click', () => {
-            if (interval) { clearInterval(interval); interval = null; startPause.textContent = 'Resume'; setEditable(true); return; }
+            if (interval) { clearInterval(interval); interval = null; startPause.textContent = 'Resume'; setEditable(true); setCompact(false); return; }
             if (!remaining) { remaining = readTotal(); savedSeconds = remaining; }
             if (!remaining) return;
             setEditable(false);
+            setCompact(true);
             startPause.textContent = 'Pause';
             interval = setInterval(() => {
                 remaining -= 1;
-                if (remaining <= 0) { clearInterval(interval); interval = null; remaining = savedSeconds; renderTimer(remaining); startPause.textContent = 'Start'; setEditable(true); return; }
+                if (remaining <= 0) { clearInterval(interval); interval = null; remaining = savedSeconds; renderTimer(remaining); setCompact(true); startPause.textContent = 'Start'; setEditable(true); return; }
                 renderTimer(remaining);
             }, 1000);
         });
@@ -257,9 +264,12 @@
             clearInterval(interval); interval = null;
             remaining = savedSeconds;
             renderTimer(remaining);
+            setCompact(false);
             startPause.textContent = 'Start';
             setEditable(true);
         });
+        // Tapping the display while it is stopped brings the zero units back for editing
+        timerDisplay.addEventListener('click', () => { if (!interval) setCompact(false); });
         const timeFormatButton = document.getElementById('timeFormatButton');
         timeFormatButton.addEventListener('click', () => {
             use12HourTime = !use12HourTime;
