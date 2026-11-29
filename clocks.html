@@ -45,6 +45,14 @@
         .school-heading { text-align: center; margin-bottom: 22px; }
         .school-heading h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 8px; }
         .school-heading p { color: var(--muted); font-size: 12px; }
+        .category { border: 1px solid var(--border); border-radius: 20px; background: rgba(255,255,255,.015); }
+        .category + .category { margin-top: 16px; }
+        .category summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; cursor: pointer; list-style: none; }
+        .category summary::-webkit-details-marker { display: none; }
+        .category summary h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin: 0; }
+        .category summary .chevron { width: 14px; height: 14px; color: var(--muted); transition: transform .2s; }
+        .category[open] summary .chevron { transform: rotate(180deg); }
+        .category-body { padding: 4px 22px 26px; }
         .school-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
         .school-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px 32px; }
         .school-card-wide { grid-column: 1 / -1; }
@@ -110,6 +118,9 @@
                     <h2 id="schoolHeading">2027 school calendar</h2>
                     <p>MOE dates for primary and secondary schools · times in SGT</p>
                 </div>
+                <details class="category" open>
+                    <summary><h2>General</h2><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                    <div class="category-body">
                 <div class="school-grid">
                     <section class="school-card school-card-wide" id="nextUpCard" hidden>
                         <div class="card-heading"><h2>Next up</h2><div class="heading-actions"><span class="event-badge" id="nextUpBadge"></span><button class="fs-button" data-fullscreen="nextUpCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div>
@@ -163,6 +174,15 @@
                     <div class="holiday-heading"><h2 id="holidayHeading">Holidays and school breaks</h2><button class="fs-button" data-fullscreen="holidaySection" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div>
                     <ul class="holiday-list" id="holidayList"></ul>
                 </section>
+                    </div>
+                </details>
+                <details class="category" open>
+                    <summary><h2>Exams</h2><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                    <div class="category-body">
+                        <ul class="holiday-list" id="examList"></ul>
+                        <p class="event-note" id="examEmpty">No exam dates yet. Add them in js/exams.js — that file explains the format.</p>
+                    </div>
+                </details>
             </section>
         </div>
     </main>
@@ -262,6 +282,7 @@
         }));
         renderTimer(readTotal());
     </script>
+    <script src="js/exams.js"></script>
     <script src="js/school-calendar.js"></script>
 </body>
 </html>
