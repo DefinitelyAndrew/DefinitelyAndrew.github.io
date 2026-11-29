@@ -4,7 +4,7 @@
 
     const DAY = 86400000;
 
-    // MOE school terms for 2027 (MK, primary and secondary schools)
+    // MOE school terms for 2027 (primary and secondary schools)
     const TERMS = [
         { label: 'Term 1', start: '2027-01-04', end: '2027-03-12' },
         { label: 'Term 2', start: '2027-03-22', end: '2027-05-28' },
@@ -14,13 +14,13 @@
 
     const SCHOOL_START = {
         date: '2027-01-04',
-        note: 'Primary 1 and Kindergarten 1 only.'
+        note: 'Primary 1 only.'
     };
 
-    // Primary 2 to 6 and Kindergarten 2 begin a day later
+    // Primary 2 to 6 begin a day later
     const LATER_START = {
         date: '2027-01-05',
-        note: 'Primary 2 to 6 and Kindergarten 2 only.'
+        note: 'Primary 2 to 6 only.'
     };
 
     // School vacations, scheduled school holidays and public holidays, in date order
@@ -251,6 +251,7 @@
                     ? 'Days left in ' + term.term.label
                     : term.term.label + ' starts in';
                 termValue.textContent = term.days === 1 ? '1 day' : term.days + ' days';
+                setCountdown('term', term.phase === 'in' ? startOfDay(term.term.end) + DAY - 1000 : startOfDay(term.term.start), now);
                 termDetail.textContent = term.phase === 'in'
                     ? 'Last day ' + formatDate(term.term.end)
                     : 'Starts ' + formatDate(term.term.start);

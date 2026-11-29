@@ -30,7 +30,12 @@
         .timer-button { padding: 11px 18px; color: var(--text); background: rgba(255,255,255,.04); cursor: pointer; }
         .timer-button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; }
         .timer-help { font-size: 12px; margin-top: 18px; }
-        .format-button, .card-fullscreen { padding: 7px 10px; font-size: 11px; }
+        .format-button { padding: 7px 10px; font-size: 11px; }
+        .card-actions, .heading-actions { display: flex; align-items: center; gap: 8px; }
+        .fs-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.04); color: var(--text); cursor: pointer; }
+        .fs-button svg { width: 15px; height: 15px; display: block; }
+        .fs-button .icon-exit, .fs-button.is-fullscreen .icon-expand { display: none; }
+        .fs-button.is-fullscreen .icon-exit { display: block; }
         .school-section { margin-top: 46px; }
         .school-heading { text-align: center; margin-bottom: 22px; }
         .school-heading h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 8px; }
@@ -54,6 +59,18 @@
         .holiday-name { color: var(--text); font-size: 14px; font-weight: 600; }
         .holiday-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
         .holiday-days { color: var(--accent3); font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .school-card:fullscreen { width: 100vw; max-width: none; height: 100vh; border-radius: 0; border: none; margin: 0; padding: 40px; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
+        .school-card:fullscreen .card-heading { margin-bottom: 10px; }
+        .school-card:fullscreen .event-title { font-size: clamp(1.4rem, 3vw, 2.2rem); }
+        .school-card:fullscreen .event-date { font-size: 15px; }
+        .school-card:fullscreen .event-note { display: none; }
+        .school-card:fullscreen .countdown { gap: 16px; margin-top: 26px; }
+        .school-card:fullscreen .countdown-unit { padding: 22px 8px; }
+        .school-card:fullscreen .countdown-value { font-size: clamp(3rem, 12vw, 9rem); }
+        .school-card:fullscreen .countdown-label { font-size: 12px; letter-spacing: .14em; }
+        .school-card:fullscreen .term-value { display: none; }
+        .school-card:fullscreen .term-detail { font-size: 15px; margin-top: 18px; }
+        .term-countdown { display: none; }
         [hidden] { display: none !important; }
         @media (max-width: 700px) { .clock-page { padding: 40px 16px 60px; } .clock-grid { grid-template-columns: 1fr; } .clock-card { padding: 28px 20px; } .school-grid { grid-template-columns: 1fr; } .school-card { padding: 24px 20px; } .countdown { gap: 6px; } .countdown-unit { padding: 10px 4px; } .holiday-item { padding: 12px 14px; } }
     </style>
@@ -69,8 +86,8 @@
         <div class="clock-container">
             <div class="clock-heading"><h1>Clocks &amp; Timer</h1></div>
             <div class="clock-grid">
-                <section class="clock-card" id="clockCard"><div class="card-heading"><h2>Singapore</h2><div><button class="timer-button format-button" id="timeFormatButton" type="button">12 hour</button><button class="timer-button card-fullscreen" data-fullscreen="clockCard" type="button">Fullscreen</button></div></div><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
-                <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="timer-button card-fullscreen" data-fullscreen="timerCard" type="button">Fullscreen</button></div><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
+                <section class="clock-card" id="clockCard"><div class="card-heading"><h2>Singapore</h2><div class="card-actions"><button class="timer-button format-button" id="timeFormatButton" type="button">12 hour</button><button class="fs-button" data-fullscreen="clockCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
+                <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="fs-button" data-fullscreen="timerCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
             </div>
             <section class="school-section" id="schoolSection" aria-labelledby="schoolHeading">
                 <div class="school-heading">
@@ -79,7 +96,7 @@
                 </div>
                 <div class="school-grid">
                     <section class="school-card school-card-wide" id="nextUpCard" hidden>
-                        <div class="card-heading"><h2>Next up</h2><span class="event-badge" id="nextUpBadge"></span></div>
+                        <div class="card-heading"><h2>Next up</h2><div class="heading-actions"><span class="event-badge" id="nextUpBadge"></span><button class="fs-button" data-fullscreen="nextUpCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div>
                         <div class="event-title" id="nextUpTitle"></div>
                         <div class="event-date" id="nextUpDate"></div>
                         <div class="countdown">
@@ -91,7 +108,7 @@
                         <p class="event-note" id="nextUpNote" hidden></p>
                     </section>
                     <section class="school-card" id="schoolStartCard" hidden>
-                        <div class="card-heading"><h2>School starts</h2><span class="event-badge">P1 &amp; K1</span></div>
+                        <div class="card-heading"><h2>School starts</h2><div class="heading-actions"><span class="event-badge">P1</span><button class="fs-button" data-fullscreen="schoolStartCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div>
                         <div class="event-title">The school year begins</div>
                         <div class="event-date" id="schoolStartDate"></div>
                         <div class="countdown">
@@ -103,7 +120,7 @@
                         <p class="event-note" id="schoolStartNote"></p>
                     </section>
                     <section class="school-card" id="laterStartCard" hidden>
-                        <div class="card-heading"><h2>School starts</h2><span class="event-badge">P2–P6</span></div>
+                        <div class="card-heading"><h2>School starts</h2><div class="heading-actions"><span class="event-badge">P2–P6</span><button class="fs-button" data-fullscreen="laterStartCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div>
                         <div class="event-title">The rest of the school begins</div>
                         <div class="event-date" id="laterStartDate"></div>
                         <div class="countdown">
@@ -115,8 +132,14 @@
                         <p class="event-note" id="laterStartNote"></p>
                     </section>
                     <section class="school-card" id="termCard" hidden>
-                        <div class="card-heading"><h2 id="termCardLabel">Days left in term</h2></div>
+                        <div class="card-heading"><h2 id="termCardLabel">Days left in term</h2><div class="heading-actions"><button class="fs-button" data-fullscreen="termCard" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button></div></div>
                         <div class="term-value" id="termValue">--</div>
+                        <div class="countdown term-countdown">
+                            <div class="countdown-unit"><div class="countdown-value" id="termDays">--</div><div class="countdown-label">Days</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="termHours">--</div><div class="countdown-label">Hours</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="termMinutes">--</div><div class="countdown-label">Minutes</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="termSeconds">--</div><div class="countdown-label">Seconds</div></div>
+                        </div>
                         <div class="term-detail" id="termDetail"></div>
                     </section>
                 </div>
@@ -154,7 +177,11 @@
         });
         document.addEventListener('fullscreenchange', () => {
             document.querySelectorAll('[data-fullscreen]').forEach(button => {
-                button.textContent = document.fullscreenElement?.id === button.dataset.fullscreen ? 'Exit fullscreen' : 'Fullscreen';
+                const active = document.fullscreenElement?.id === button.dataset.fullscreen;
+                button.classList.toggle('is-fullscreen', active);
+                const label = active ? 'Exit fullscreen' : 'Fullscreen';
+                button.setAttribute('aria-label', label);
+                button.title = label;
             });
         });
         document.querySelectorAll('[data-fullscreen]').forEach(button => button.addEventListener('click', async () => {
