@@ -31,7 +31,31 @@
         .timer-button.primary { border-color: transparent; background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; }
         .timer-help { font-size: 12px; margin-top: 18px; }
         .format-button, .card-fullscreen { padding: 7px 10px; font-size: 11px; }
-        @media (max-width: 700px) { .clock-page { padding: 40px 16px 60px; } .clock-grid { grid-template-columns: 1fr; } .clock-card { padding: 28px 20px; } }
+        .school-section { margin-top: 46px; }
+        .school-heading { text-align: center; margin-bottom: 22px; }
+        .school-heading h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin-bottom: 8px; }
+        .school-heading p { color: var(--muted); font-size: 12px; }
+        .school-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .school-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px 32px; }
+        .school-card-wide { grid-column: 1 / -1; }
+        .school-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent3); margin: 0; }
+        .event-badge { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 9999px; background: rgba(6,182,212,.12); border: 1px solid rgba(6,182,212,.3); color: var(--accent3); white-space: nowrap; }
+        .event-title { color: #fff; font-size: clamp(1.25rem, 3.4vw, 1.6rem); font-weight: 700; letter-spacing: -.02em; }
+        .event-date { color: var(--muted); font-size: 13px; margin-top: 6px; }
+        .event-note { color: var(--muted); font-size: 12px; line-height: 1.55; margin-top: 14px; }
+        .countdown { display: flex; gap: 10px; margin-top: 20px; }
+        .countdown-unit { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; }
+        .countdown-value { color: #fff; font-size: clamp(1.3rem, 4vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+        .countdown-label { color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-top: 6px; }
+        .term-value { color: #fff; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; letter-spacing: -.03em; margin-top: 4px; }
+        .term-detail { color: var(--muted); font-size: 13px; margin-top: 6px; }
+        .holiday-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+        .holiday-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 18px; }
+        .holiday-name { color: var(--text); font-size: 14px; font-weight: 600; }
+        .holiday-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+        .holiday-days { color: var(--accent3); font-size: 12px; font-weight: 700; white-space: nowrap; }
+        [hidden] { display: none !important; }
+        @media (max-width: 700px) { .clock-page { padding: 40px 16px 60px; } .clock-grid { grid-template-columns: 1fr; } .clock-card { padding: 28px 20px; } .school-grid { grid-template-columns: 1fr; } .school-card { padding: 24px 20px; } .countdown { gap: 6px; } .countdown-unit { padding: 10px 4px; } .holiday-item { padding: 12px 14px; } }
     </style>
 </head>
 <body>
@@ -48,6 +72,44 @@
                 <section class="clock-card" id="clockCard"><div class="card-heading"><h2>Singapore</h2><div><button class="timer-button format-button" id="timeFormatButton" type="button">12 hour</button><button class="timer-button card-fullscreen" data-fullscreen="clockCard" type="button">Fullscreen</button></div></div><div class="time-display" id="sgTime" aria-live="polite">--:--:--</div><div class="date-display" id="sgDate">Loading date…</div><div class="timezone-label">SGT · UTC+8</div></section>
                 <section class="clock-card" id="timerCard"><div class="card-heading"><h2>Countdown timer</h2><button class="timer-button card-fullscreen" data-fullscreen="timerCard" type="button">Fullscreen</button></div><div class="time-display" id="timerDisplay" aria-live="polite">05:00</div><div class="timer-controls"><input class="timer-input" id="minutesInput" type="number" min="1" max="999" value="5" aria-label="Timer length in minutes"><button class="timer-button primary" id="startPauseButton" type="button">Start</button><button class="timer-button" id="resetButton" type="button">Reset</button></div><p class="timer-help">Set minutes, then start your countdown.</p></section>
             </div>
+            <section class="school-section" id="schoolSection" aria-labelledby="schoolHeading">
+                <div class="school-heading">
+                    <h2 id="schoolHeading">2027 school calendar</h2>
+                    <p>MOE dates for primary and secondary schools · times in SGT</p>
+                </div>
+                <div class="school-grid">
+                    <section class="school-card school-card-wide" id="nextUpCard" hidden>
+                        <div class="card-heading"><h2>Next up</h2><span class="event-badge" id="nextUpBadge"></span></div>
+                        <div class="event-title" id="nextUpTitle"></div>
+                        <div class="event-date" id="nextUpDate"></div>
+                        <div class="countdown">
+                            <div class="countdown-unit"><div class="countdown-value" id="nextUpDays">--</div><div class="countdown-label">Days</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="nextUpHours">--</div><div class="countdown-label">Hours</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="nextUpMinutes">--</div><div class="countdown-label">Minutes</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="nextUpSeconds">--</div><div class="countdown-label">Seconds</div></div>
+                        </div>
+                        <p class="event-note" id="nextUpNote" hidden></p>
+                    </section>
+                    <section class="school-card" id="schoolStartCard" hidden>
+                        <div class="card-heading"><h2>School starts</h2><span class="event-badge">2027</span></div>
+                        <div class="event-title">The school year begins</div>
+                        <div class="event-date" id="schoolStartDate"></div>
+                        <div class="countdown">
+                            <div class="countdown-unit"><div class="countdown-value" id="schoolStartDays">--</div><div class="countdown-label">Days</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="schoolStartHours">--</div><div class="countdown-label">Hours</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="schoolStartMinutes">--</div><div class="countdown-label">Minutes</div></div>
+                            <div class="countdown-unit"><div class="countdown-value" id="schoolStartSeconds">--</div><div class="countdown-label">Seconds</div></div>
+                        </div>
+                        <p class="event-note" id="schoolStartNote"></p>
+                    </section>
+                    <section class="school-card" id="termCard" hidden>
+                        <div class="card-heading"><h2 id="termCardLabel">Days left in term</h2></div>
+                        <div class="term-value" id="termValue">--</div>
+                        <div class="term-detail" id="termDetail"></div>
+                    </section>
+                </div>
+                <ul class="holiday-list" id="holidayList"></ul>
+            </section>
         </div>
     </main>
     <footer><p>© 2026 Definitely_Andrew · All rights reserved</p></footer>
@@ -90,5 +152,6 @@
         }));
         renderTimer();
     </script>
+    <script src="js/school-calendar.js"></script>
 </body>
 </html>
