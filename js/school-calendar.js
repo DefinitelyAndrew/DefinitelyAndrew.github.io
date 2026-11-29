@@ -14,7 +14,13 @@
 
     const SCHOOL_START = {
         date: '2027-01-04',
-        note: 'Primary 1 and Kindergarten 1 start 4 Jan. Primary 2 to 6 and Kindergarten 2 start 5 Jan.'
+        note: 'Primary 1 and Kindergarten 1 only.'
+    };
+
+    // Primary 2 to 6 and Kindergarten 2 begin a day later
+    const LATER_START = {
+        date: '2027-01-05',
+        note: 'Primary 2 to 6 and Kindergarten 2 only.'
     };
 
     // School vacations, scheduled school holidays and public holidays, in date order
@@ -125,6 +131,7 @@
             nextUp: events[0] || null,
             events: events,
             schoolStart: startOfDay(SCHOOL_START.date) > now ? startOfDay(SCHOOL_START.date) : null,
+            laterStart: startOfDay(LATER_START.date) > now ? startOfDay(LATER_START.date) : null,
             term: termStatus(now)
         };
     }
@@ -152,6 +159,7 @@
         const nextUpNote = document.getElementById('nextUpNote');
         const schoolStartCard = document.getElementById('schoolStartCard');
         const schoolStartDate = document.getElementById('schoolStartDate');
+        const laterStartCard = document.getElementById('laterStartCard');
         const termCard = document.getElementById('termCard');
         const termCardLabel = document.getElementById('termCardLabel');
         const termValue = document.getElementById('termValue');
@@ -160,6 +168,8 @@
 
         document.getElementById('schoolStartNote').textContent = SCHOOL_START.note;
         schoolStartDate.textContent = formatDate(SCHOOL_START.date) + ' · Term I begins';
+        document.getElementById('laterStartNote').textContent = LATER_START.note;
+        document.getElementById('laterStartDate').textContent = formatDate(LATER_START.date);
 
         let lastListSignature = '';
 
@@ -223,8 +233,16 @@
                 schoolStartCard.hidden = true;
             }
 
-            // Days left in the current term
-            if (state.term.phase === 'over') {
+            // Primary 2 to 6 start countdown, gone once 5 Jan arrives
+            if (state.laterStart) {
+                laterStartCard.hidden = false;
+                setCountdown('laterStart', state.laterStart, now);
+            } else {
+                laterStartCard.hidden = true;
+            }
+
+            // Days left in the current term, held back while the school start countdown shows
+            if (state.schoolStart || state.term.phase === 'over') {
                 termCard.hidden = true;
             } else {
                 const term = state.term;
@@ -241,7 +259,7 @@
             renderList(state, now);
 
             // Nothing left to count down to
-            section.hidden = !state.nextUp && !state.schoolStart && state.term.phase === 'over';
+            section.hidden = !state.nextUp && !state.schoolStart && !state.laterStart && state.term.phase === 'over';
         }
 
         tick();
@@ -255,7 +273,8 @@
         startOfDay: startOfDay,
         formatDate: formatDate,
         events: EVENTS,
-        terms: TERMS
+        terms: TERMS,
+        laterStart: LATER_START
     };
 
     if (typeof document !== 'undefined') init();
